@@ -404,7 +404,23 @@
         </div>
         <div class="form-row">
           <label>大ジャンル <span class="req">＊</span></label>
-          <input type="text" id="genre_major" placeholder="例：デザイン・制作">
+          <select id="genre_major_select" onchange="onGenreMajorChange(this)">
+            <option value="">選択してください</option>
+            <option value="デザイン・制作">デザイン・制作</option>
+            <option value="イラスト・漫画">イラスト・漫画</option>
+            <option value="Webサイト制作・Webデザイン">Webサイト制作・Webデザイン</option>
+            <option value="動画・アニメーション・撮影">動画・アニメーション・撮影</option>
+            <option value="音楽・ナレーション">音楽・ナレーション</option>
+            <option value="ライティング・翻訳・文章">ライティング・翻訳・文章</option>
+            <option value="IT・プログラミング・開発">IT・プログラミング・開発</option>
+            <option value="Webマーケティング・集客・SNS">Webマーケティング・集客・SNS</option>
+            <option value="ビジネス代行・コンサル">ビジネス代行・コンサル</option>
+            <option value="占い・スピリチュアル">占い・スピリチュアル</option>
+            <option value="美容・ファッション・ライフスタイル">美容・ファッション・ライフスタイル</option>
+            <option value="学習・教育・レッスン">学習・教育・レッスン</option>
+            <option value="custom">自由入力する</option>
+          </select>
+          <input type="text" id="genre_major" placeholder="例：ハンドメイド・手芸" style="margin-top:6px;display:none;">
         </div>
       </div>
       <div style="margin-top:12px;">
@@ -641,6 +657,17 @@ const SAVE_KEYS = {
   config: ['gas_url','sheet_url']
 };
 
+function onGenreMajorChange(sel) {
+  const custom = document.getElementById('genre_major');
+  if (sel.value === 'custom') {
+    custom.style.display = 'block';
+    custom.value = '';
+  } else {
+    custom.style.display = 'none';
+    custom.value = sel.value;
+  }
+}
+
 function onPriceRangeChange(sel) {
   const custom = document.getElementById('price_range_custom');
   custom.style.display = sel.value === 'custom' ? 'block' : 'none';
@@ -715,6 +742,13 @@ function clearSection(sec) {
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });
+  // 大ジャンルのセレクトとカスタム入力をリセット
+  if (sec === 'basic') {
+    const genreSelect = document.getElementById('genre_major_select');
+    if (genreSelect) genreSelect.selectedIndex = 0;
+    const genreCustom = document.getElementById('genre_major');
+    if (genreCustom) { genreCustom.value = ''; genreCustom.style.display = 'none'; }
+  }
   showToast('🔄 クリアしました');
 }
 
@@ -737,6 +771,8 @@ function resetAll() {
   });
   document.getElementById('site_name').selectedIndex = 0;
   document.getElementById('count').value = '20';
+  document.getElementById('genre_major_select').selectedIndex = 0;
+  document.getElementById('genre_major').style.display = 'none';
   document.getElementById('output').value = '';
   ['price_range_custom','revision_policy_custom','tone_custom'].forEach(id => {
     const el = document.getElementById(id);
@@ -778,7 +814,10 @@ function fallbackCopy(output) {
 
 function generate() {
   const siteName = document.getElementById('site_name').value;
-  const genreMajor = document.getElementById('genre_major').value.trim();
+  const genreSelect = document.getElementById('genre_major_select');
+  const genreMajor = genreSelect.value === 'custom'
+    ? document.getElementById('genre_major').value.trim()
+    : document.getElementById('genre_major').value.trim() || genreSelect.value;
   const productDescription = document.getElementById('product_description').value.trim();
   const count = document.getElementById('count').value;
   const gasUrl = document.getElementById('gas_url').value.trim();
