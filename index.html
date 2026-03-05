@@ -483,14 +483,16 @@
       </div>
       <div class="form-row">
         <label>納品スピード</label>
-        <select id="delivery_speed">
+        <select id="delivery_speed" onchange="onDeliverySpeedChange(this)">
           <option value="">選択してください</option>
           <option value="即日納品">即日納品</option>
           <option value="1〜3日以内">1〜3日以内</option>
           <option value="3〜7日以内">3〜7日以内</option>
           <option value="1〜2週間">1〜2週間</option>
           <option value="応相談">応相談</option>
+          <option value="custom">自由入力する</option>
         </select>
+        <input type="text" id="delivery_speed_custom" placeholder="例：3〜5営業日以内" style="margin-top:6px;display:none;">
       </div>
       <div class="form-row">
         <label>修正回数の方針</label>
@@ -503,7 +505,7 @@
           <option value="応相談">応相談</option>
           <option value="custom">自由入力する</option>
         </select>
-        <input type="text" id="revision_policy_custom" placeholder="例：初回2回・追加は有料" style="margin-top:6px;display:none;">
+        <input type="text" id="revision_policy_custom" placeholder="例：軽微な修正2回まで。大幅な方向性変更は別途相談" style="margin-top:6px;display:none;">
       </div>
       <div class="form-row">
         <label>納品できる形式</label>
@@ -556,7 +558,7 @@
       </div>
       <div class="form-row">
         <label>避けたい表現・失敗パターン（任意）</label>
-        <textarea id="avoid_patterns" placeholder="例：押しつけがましい言い方・過度な絵文字・長すぎる箇条書き" rows="2"></textarea>
+        <textarea id="avoid_patterns" placeholder="例：誇大表現、過度な売り込み文句、長すぎる箇条書き" rows="2"></textarea>
       </div>
       <div class="form-row">
         <label>除外・対応不可項目</label>
@@ -652,7 +654,7 @@
 
 <script>
 const SAVE_KEYS = {
-  about: ['experience','strength','price_range','price_range_custom','delivery_format','delivery_speed','revision_policy','revision_policy_custom'],
+  about: ['experience','strength','price_range','price_range_custom','delivery_format','delivery_speed','delivery_speed_custom','revision_policy','revision_policy_custom'],
   strategy: ['target','target_attribute','tone','tone_custom','win_point','ref_urls','avoid_patterns','exclusions'],
   config: ['gas_url','sheet_url']
 };
@@ -670,6 +672,11 @@ function onGenreMajorChange(sel) {
 
 function onPriceRangeChange(sel) {
   const custom = document.getElementById('price_range_custom');
+  custom.style.display = sel.value === 'custom' ? 'block' : 'none';
+}
+
+function onDeliverySpeedChange(sel) {
+  const custom = document.getElementById('delivery_speed_custom');
   custom.style.display = sel.value === 'custom' ? 'block' : 'none';
 }
 
@@ -738,7 +745,7 @@ function clearSection(sec) {
     if (el) el.value = '';
   });
   // カスタム入力欄を非表示に
-  ['price_range_custom','revision_policy_custom','tone_custom'].forEach(id => {
+  ['price_range_custom','revision_policy_custom','tone_custom','delivery_speed_custom'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });
@@ -774,7 +781,7 @@ function resetAll() {
   document.getElementById('genre_major_select').selectedIndex = 0;
   document.getElementById('genre_major').style.display = 'none';
   document.getElementById('output').value = '';
-  ['price_range_custom','revision_policy_custom','tone_custom'].forEach(id => {
+  ['price_range_custom','revision_policy_custom','tone_custom','delivery_speed_custom'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });
@@ -844,7 +851,10 @@ function generate() {
   const priceRangeSel = document.getElementById('price_range').value;
   const priceRange = priceRangeSel === 'custom' ? document.getElementById('price_range_custom').value.trim() : priceRangeSel;
   const deliveryFormat = document.getElementById('delivery_format').value.trim();
-  const deliverySpeed = document.getElementById('delivery_speed').value;
+  const deliverySpeedSel = document.getElementById('delivery_speed').value;
+  const deliverySpeed = deliverySpeedSel === 'custom'
+    ? document.getElementById('delivery_speed_custom').value.trim()
+    : deliverySpeedSel;
   const revisionSel = document.getElementById('revision_policy').value;
   const revisionPolicy = revisionSel === 'custom' ? document.getElementById('revision_policy_custom').value.trim() : revisionSel;
   const target = document.getElementById('target').value.trim();
@@ -868,6 +878,8 @@ function generate() {
 ・文章の丸写し禁止。必ず要約・構造分解すること
 ・取得した出品ページのURLを必ず保存すること
 ・過度な短時間アクセスはしないこと
+・JSONを送信する前に、JSON形式が正しいか必ず検証すること
+・送信後にレスポンスを確認し、エラーがあれば報告すること
 
 【処理ステップ】
 
